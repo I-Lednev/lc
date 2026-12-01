@@ -12,39 +12,42 @@
   html,body{height:100%}
   body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#14202e 0%,var(--bg) 60%);color:var(--txt);
        font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:grid;place-items:center;padding:22px}
-  .card{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  .card{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
         padding:26px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
   .logo{width:52px;height:52px;margin:0 auto 12px;display:block}
   h1{margin:0 0 4px;font-size:21px;text-align:center;font-weight:650}
-  .sub{margin:0 0 20px;text-align:center;color:var(--mute);font-size:13px}
-  .state{font-size:13.5px;color:var(--mute);text-align:center;padding:14px 0}
+  .sub{margin:0 0 18px;text-align:center;color:var(--mute);font-size:13px}
+  .state{font-size:13.5px;color:var(--mute);text-align:center;padding:8px 0 12px}
   .phone{display:none}
   .phone.on{display:block}
-  .dev{display:flex;align-items:center;gap:10px;background:#0e151e;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+  .dev{display:flex;align-items:center;gap:10px;background:#0e151e;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(61,220,132,.15);flex:0 0 auto}
   .dot.old{background:#e0a33a;box-shadow:0 0 0 3px rgba(224,163,58,.15)}
   .dev .t{min-width:0}
   .dev .n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dev .a{font-size:12px;color:var(--mute);font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
-  input[type=password]{width:100%;background:#0e151e;border:1px solid #24303f;color:var(--txt);border-radius:12px;
-       padding:12px 14px;font:inherit;font-size:16px;letter-spacing:2px;outline:none}
-  input[type=password]:focus{border-color:#35506d}
+  label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 6px}
+  input{width:100%;background:#0e151e;border:1px solid #24303f;color:var(--txt);border-radius:12px;
+        padding:12px 14px;font:inherit;font-size:16px;outline:none}
+  input:focus{border-color:#35506d}
   button{width:100%;margin-top:10px;background:linear-gradient(180deg,var(--accent),#2f7cf6);color:#fff;border:0;
-       border-radius:12px;padding:13px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+         border-radius:12px;padding:13px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   button:hover{filter:brightness(1.06)}
   button:disabled{opacity:.55;cursor:default}
-  .err{margin-top:10px;font-size:13px;color:var(--err);min-height:18px;text-align:center}
-  .hint{margin-top:18px;font-size:12px;color:var(--mute);text-align:center;line-height:1.55}
-  .hint a{color:#8ec2ff}
-  .age{font-size:12px;color:var(--mute);text-align:center;margin:-6px 0 10px}
+  .err{margin-top:8px;font-size:13px;color:var(--err);min-height:16px;text-align:center}
+  .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px;margin:16px 0 10px}
+  .or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+  .cloudtitle{font-weight:650;font-size:14.5px;margin-bottom:2px}
+  .cloudsub{color:var(--mute);font-size:12px;margin-bottom:6px}
+  .hint{margin-top:16px;font-size:12px;color:var(--mute);text-align:center;line-height:1.55}
+  .age{font-size:12px;color:var(--mute);text-align:center;margin:-4px 0 8px}
 </style>
 </head>
 <body>
   <main class="card">
     <svg class="logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0f14"/><path d="M256 96c-88 0-160 60-160 134 0 42 24 79 62 104l-14 66 74-40c12 3 25 4 38 4 88 0 160-60 160-134S344 96 256 96z" fill="#4c9aff"/><circle cx="196" cy="230" r="18" fill="#0b0f14"/><circle cx="256" cy="230" r="18" fill="#0b0f14"/><circle cx="316" cy="230" r="18" fill="#0b0f14"/></svg>
     <h1>CleanLink</h1>
-    <p class="sub">Вход на телефон из этой же сети</p>
+    <p class="sub">Телефон в этой сети или облако</p>
 
     <div class="state" id="state">Ищу телефон…</div>
 
@@ -59,27 +62,41 @@
       <div class="age" id="age"></div>
 
       <form id="form" autocomplete="off">
-        <label for="pin">Пароль (задан в приложении на телефоне)</label>
-        <input id="pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" autofocus>
-        <button id="go" type="submit">Открыть чат</button>
+        <label for="pin">PIN на телефоне</label>
+        <input id="pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
+        <button id="go" type="submit">Открыть чат на телефоне</button>
       </form>
+      <button id="openPhone" hidden>Открыть чат на телефоне</button>
       <div class="err" id="err"></div>
     </div>
 
+    <div class="or">или</div>
+
+    <div class="cloud">
+      <div class="cloudtitle">Облачный чат</div>
+      <div class="cloudsub">Работает без телефона и компьютера</div>
+      <form id="cloudForm" autocomplete="on">
+        <label for="cloudLogin">Логин</label>
+        <input id="cloudLogin" type="text" placeholder="ivan" autocomplete="username" autocapitalize="off" spellcheck="false">
+        <label for="cloudPass">Пароль</label>
+        <input id="cloudPass" type="password" placeholder="••••••••" autocomplete="current-password">
+        <button id="cloudGo" type="submit">Войти в чат</button>
+      </form>
+      <div class="err" id="cloudErr"></div>
+    </div>
+
     <div class="hint">
-      Телефон и компьютер должны быть в одной сети.<br>
-      Если телефон не найден — откройте приложение и проверьте, что включено
-      «Публиковать адрес».<br>
-      Адрес обновляется автоматически при смене Wi-Fi.
+      Если телефон не в сети — войдите в облако по логину и паролю.<br>
+      Для локального чата телефон и компьютер должны быть в одной Wi-Fi сети.
     </div>
   </main>
 
 <script>
 "use strict";
-// --- настройки страницы (заполняется при публикации) ---
 const NTFY = "https://ntfy.sh";
 const TOPIC = "lc-9f4b7c1e6a2d8f3b5c0e";
-const STALE_MS = 20 * 60 * 1000;      // адрес старше 20 минут считаем устаревшим
+const STALE_MS = 20 * 60 * 1000;
+const CLOUD = "https://chat.l-chat.ru";
 
 const $ = (s) => document.querySelector(s);
 let data = null;
@@ -90,7 +107,11 @@ function bytesToHex(buf){
 async function sha256(text){
   const enc = new TextEncoder().encode(text);
   if (crypto.subtle) return bytesToHex(await crypto.subtle.digest("SHA-256", enc));
-  return null;                        // http:// без TLS: WebCrypto недоступен
+  return null;
+}
+function phoneUrl(){
+  if (!data) return "";
+  return "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port) + "/";
 }
 
 async function load(){
@@ -108,7 +129,10 @@ async function load(){
       } catch (e) {}
     });
     if (!last) {
-      $("#state").textContent = "Телефон ещё не публиковал адрес. Откройте приложение на телефоне.";
+      data = null;
+      $("#state").style.display = "";
+      $("#state").textContent = "Телефон не в сети — можно войти в облако ниже.";
+      $("#phone").classList.remove("on");
       return;
     }
     data = JSON.parse(last.message);
@@ -119,35 +143,79 @@ async function load(){
     $("#age").textContent = "адрес обновлён в " + hhmm;
     $("#dot").classList.toggle("old", age > STALE_MS);
     if (age > STALE_MS) $("#age").textContent += " — возможно, устарел";
-    if (!data.pinHash) {
-      // пароль не задан — сразу открываем
-      location.href = "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port) + "/";
-      return;
-    }
     $("#state").style.display = "none";
     $("#phone").classList.add("on");
-    $("#pin").focus();
+    if (data.pinHash) {
+      $("#form").style.display = "";
+      $("#openPhone").hidden = true;
+      $("#pin").focus();
+    } else {
+      $("#form").style.display = "none";
+      $("#openPhone").hidden = false;
+    }
   } catch (e) {
-    $("#state").textContent = "Не удалось получить адрес телефона: " + (e.message || "ошибка сети");
+    data = null;
+    $("#state").style.display = "";
+    $("#state").textContent = "Не удалось получить адрес телефона — можно войти в облако ниже.";
+    $("#phone").classList.remove("on");
   }
 }
+
+$("#openPhone").addEventListener("click", () => {
+  const u = phoneUrl();
+  if (u) location.href = u;
+});
 
 $("#form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   $("#err").textContent = "";
+  if (!data) return;
   const pin = $("#pin").value.trim();
   if (!pin) return;
   const hash = await sha256(pin);
   if (!hash) {
-    // страница открыта не по HTTPS — сверить не сможем, просто пробуем
-    location.href = "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port) + "/?pin=" + encodeURIComponent(pin);
+    location.href = phoneUrl() + "?pin=" + encodeURIComponent(pin);
     return;
   }
   if (hash !== (data.pinHash || "")) {
-    $("#err").textContent = "Неверный пароль";
+    $("#err").textContent = "Неверный PIN";
     return;
   }
-  location.href = "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port) + "/?pin=" + encodeURIComponent(pin);
+  location.href = phoneUrl() + "?pin=" + encodeURIComponent(pin);
+});
+
+$("#cloudForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("#cloudErr").textContent = "";
+  const login = $("#cloudLogin").value.trim();
+  const password = $("#cloudPass").value;
+  if (!login || !password) {
+    $("#cloudErr").textContent = "Введите логин и пароль";
+    return;
+  }
+  $("#cloudGo").disabled = true;
+  try {
+    const r = await fetch(CLOUD + "/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ login, password })
+    });
+    let j = {};
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      $("#cloudErr").textContent = j.error || "Неверный логин или пароль";
+      return;
+    }
+    if (!j.token) {
+      $("#cloudErr").textContent = "Облако не выдало сессию";
+      return;
+    }
+    location.href = CLOUD + "/?auth=" + encodeURIComponent(j.token);
+  } catch (e) {
+    $("#cloudErr").textContent = "Нет связи с облаком";
+  } finally {
+    $("#cloudGo").disabled = false;
+  }
 });
 
 load();
