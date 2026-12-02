@@ -53,6 +53,13 @@
   .saved .row button{flex:1;margin-top:0;padding:10px}
   .saved .row .ghost{background:#16202c;border:1px solid var(--line);color:var(--mute)}
   .saved .row .ghost:hover{color:var(--txt);filter:none}
+  .opts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:12px 0 2px}
+  .opts .chk{margin:0}
+  .linkbtn{width:auto;margin:0;padding:0;background:none;border:0;border-radius:0;
+           color:var(--accent);font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-align:left}
+  .linkbtn:hover{filter:none;text-decoration:underline}
+  #cloudPanel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  #cloudPanel.on{display:block}
 </style>
 </head>
 <body>
@@ -75,13 +82,14 @@
     </div>
 
     <button id="connect" type="button">Найти телефон</button>
-    <label class="chk"><input id="rememberPhone" type="checkbox" checked> Запомнить это устройство</label>
+    <div class="opts">
+      <label class="chk"><input id="rememberPhone" type="checkbox" checked> Запомнить это устройство</label>
+      <button id="cloudToggle" type="button" class="linkbtn" aria-expanded="false" aria-controls="cloudPanel">Войти только в облако</button>
+    </div>
     <div class="small">На телефоне откройте CleanLink и подтвердите подключение.</div>
     <div class="err" id="err"></div>
 
-    <div class="or">или</div>
-
-    <div class="cloud">
+    <section class="cloud" id="cloudPanel">
       <div class="cloudtitle">Облачный чат</div>
       <div class="cloudsub">Работает без телефона и компьютера</div>
       <div class="saved" id="cloudSaved">
@@ -93,14 +101,15 @@
       </div>
       <form id="cloudForm" autocomplete="on">
         <label for="cloudLogin">Логин</label>
-        <input id="cloudLogin" type="text" placeholder="ivan" autocomplete="username" autocapitalize="off" spellcheck="false">
+        <input id="cloudLogin" type="text" placeholder="Логин" autocomplete="username" autocapitalize="off" spellcheck="false">
         <label for="cloudPass">Пароль</label>
         <input id="cloudPass" type="password" placeholder="••••••••" autocomplete="current-password">
         <label class="chk"><input id="cloudRemember" type="checkbox" checked> Запомнить меня</label>
+        <label class="chk"><input id="cloudStay" type="checkbox" checked> Оставаться в облаке без телефона</label>
         <button id="cloudGo" type="submit">Войти в чат</button>
       </form>
       <div class="err" id="cloudErr"></div>
-    </div>
+    </section>
 
     <div class="hint">
       Если телефон не в сети — войдите в облако по логину и паролю.<br>
@@ -120,15 +129,19 @@ const LS = {
   rememberPhone: "lc.remember.phone",
   cloudSaved: "lc.cloud.saved",
   cloudLogin: "lc.cloud.login",
-  rememberCloud: "lc.remember.cloud"
+  rememberCloud: "lc.remember.cloud",
+  cloudStay: "lc.cloud.stay"
 };
 
 const $ = (s) => document.querySelector(s);
 const connectBtn = $("#connect");
 const rememberPhoneEl = $("#rememberPhone");
 const cloudRememberEl = $("#cloudRemember");
+const cloudStayEl = $("#cloudStay");
 const cloudFormEl = $("#cloudForm");
 const cloudLoginEl = $("#cloudLogin");
+const cloudPanelEl = $("#cloudPanel");
+const cloudToggleEl = $("#cloudToggle");
 
 let data = null;
 let discovering = false;
@@ -254,16 +267,28 @@ function showCloudSaved(){
   if (!savedCloud) return false;
   $("#cloudSavedLogin").textContent = savedCloud.login || "аккаунт";
   $("#cloudSaved").classList.add("on");
-  cloudFormEl.style.display = "none";
   return true;
 }
 function hideCloudSaved(){
   $("#cloudSaved").classList.remove("on");
   cloudFormEl.style.display = "";
 }
-function cloudAuthUrl(token, remember){
-  return withQuery(CLOUD + "/", { auth: token, remember: remember ? "1" : "0" });
+function cloudAuthUrl(token, remember, stay){
+  return withQuery(CLOUD + "/", { auth: token, remember: remember ? "1" : "0", stay: stay ? "1" : "0" });
 }
+
+function setCloudPanel(open){
+  cloudPanelEl.classList.toggle("on", !!open);
+  cloudToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+}
+cloudToggleEl.addEventListener("click", () => {
+  setCloudPanel(!cloudPanelEl.classList.contains("on"));
+});
+
+cloudStayEl.checked = lsGet(LS.cloudStay) !== "0";
+cloudStayEl.addEventListener("change", () => {
+  lsSet(LS.cloudStay, cloudStayEl.checked ? "1" : "0");
+});
 
 const lastLogin = lsGet(LS.cloudLogin);
 if (lastLogin) cloudLoginEl.value = lastLogin;
@@ -273,7 +298,7 @@ showCloudSaved();
 $("#cloudContinue").addEventListener("click", () => {
   if (!savedCloud || !savedCloud.token) return;
   if (savedCloud.login) lsSet(LS.cloudLogin, savedCloud.login);
-  location.href = cloudAuthUrl(savedCloud.token, true);
+  location.href = cloudAuthUrl(savedCloud.token, true, cloudStayEl.checked);
 });
 $("#cloudOther").addEventListener("click", () => {
   hideCloudSaved();
@@ -310,7 +335,7 @@ $("#cloudForm").addEventListener("submit", async (ev) => {
     lsSet(LS.cloudLogin, login);
     if (remember) lsSet(LS.cloudSaved, JSON.stringify({ login, token: j.token }));
     else lsDel(LS.cloudSaved);
-    location.href = cloudAuthUrl(j.token, remember);
+    location.href = cloudAuthUrl(j.token, remember, cloudStayEl.checked);
   } catch (e) {
     $("#cloudErr").textContent = "Нет связи с облаком";
   } finally {
