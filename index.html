@@ -41,6 +41,18 @@
   .cloudsub{color:var(--mute);font-size:12px;margin-bottom:6px}
   .hint{margin-top:16px;font-size:12px;color:var(--mute);text-align:center;line-height:1.55}
   .age{font-size:12px;color:var(--mute);text-align:center;margin:-4px 0 8px}
+  .small{font-size:12px;color:var(--mute);text-align:center;line-height:1.5;margin:8px 0 6px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:10px 0 2px;user-select:none}
+  .chk input[type=checkbox]{width:16px;height:16px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;accent-color:var(--accent);cursor:pointer}
+  .chk:hover{color:var(--txt)}
+  .saved{display:none;background:#0e151e;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .saved.on{display:block}
+  .saved .who{font-size:13.5px;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .saved .who b{font-weight:600;color:var(--txt)}
+  .saved .row{display:flex;gap:8px}
+  .saved .row button{flex:1;margin-top:0;padding:10px}
+  .saved .row .ghost{background:#16202c;border:1px solid var(--line);color:var(--mute)}
+  .saved .row .ghost:hover{color:var(--txt);filter:none}
 </style>
 </head>
 <body>
@@ -60,26 +72,31 @@
         </div>
       </div>
       <div class="age" id="age"></div>
-
-      <form id="form" autocomplete="off">
-        <label for="pin">PIN на телефоне</label>
-        <input id="pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
-        <button id="go" type="submit">Открыть чат на телефоне</button>
-      </form>
-      <button id="openPhone" hidden>Открыть чат на телефоне</button>
-      <div class="err" id="err"></div>
     </div>
+
+    <button id="connect" type="button">Найти телефон</button>
+    <label class="chk"><input id="rememberPhone" type="checkbox" checked> Запомнить это устройство</label>
+    <div class="small">На телефоне откройте CleanLink и подтвердите подключение.</div>
+    <div class="err" id="err"></div>
 
     <div class="or">или</div>
 
     <div class="cloud">
       <div class="cloudtitle">Облачный чат</div>
       <div class="cloudsub">Работает без телефона и компьютера</div>
+      <div class="saved" id="cloudSaved">
+        <div class="who">Вы входили как <b id="cloudSavedLogin">—</b></div>
+        <div class="row">
+          <button id="cloudContinue" type="button">Продолжить</button>
+          <button id="cloudOther" type="button" class="ghost">Другой аккаунт</button>
+        </div>
+      </div>
       <form id="cloudForm" autocomplete="on">
         <label for="cloudLogin">Логин</label>
         <input id="cloudLogin" type="text" placeholder="ivan" autocomplete="username" autocapitalize="off" spellcheck="false">
         <label for="cloudPass">Пароль</label>
         <input id="cloudPass" type="password" placeholder="••••••••" autocomplete="current-password">
+        <label class="chk"><input id="cloudRemember" type="checkbox" checked> Запомнить меня</label>
         <button id="cloudGo" type="submit">Войти в чат</button>
       </form>
       <div class="err" id="cloudErr"></div>
@@ -98,20 +115,63 @@ const TOPIC = "lc-9f4b7c1e6a2d8f3b5c0e";
 const STALE_MS = 20 * 60 * 1000;
 const CLOUD = "https://chat.l-chat.ru";
 
-const $ = (s) => document.querySelector(s);
-let data = null;
+const LS = {
+  did: "lc.did",
+  rememberPhone: "lc.remember.phone",
+  cloudSaved: "lc.cloud.saved",
+  cloudLogin: "lc.cloud.login",
+  rememberCloud: "lc.remember.cloud"
+};
 
-function bytesToHex(buf){
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-async function sha256(text){
-  const enc = new TextEncoder().encode(text);
-  if (crypto.subtle) return bytesToHex(await crypto.subtle.digest("SHA-256", enc));
-  return null;
-}
+const $ = (s) => document.querySelector(s);
+const connectBtn = $("#connect");
+const rememberPhoneEl = $("#rememberPhone");
+const cloudRememberEl = $("#cloudRemember");
+const cloudFormEl = $("#cloudForm");
+const cloudLoginEl = $("#cloudLogin");
+
+let data = null;
+let discovering = false;
+let savedCloud = null;
+
+function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
+
 function phoneUrl(){
   if (!data) return "";
   return "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port) + "/";
+}
+function withQuery(url, params){
+  const q = Object.keys(params)
+    .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(params[k]))
+    .join("&");
+  if (!q) return url;
+  return url + (url.indexOf("?") === -1 ? "?" : "&") + q;
+}
+function newDid(){
+  const abc = "abcdefghijklmnopqrstuvwxyz0123456789";
+  const b = new Uint8Array(9);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+  let s = "";
+  for (let i = 0; i < 9; i++) s += abc.charAt((b[i] || Math.floor(Math.random() * 256)) % abc.length);
+  return "d" + s;
+}
+function deviceId(remember){
+  if (!remember) return newDid();
+  let id = lsGet(LS.did);
+  if (!id) { id = newDid(); lsSet(LS.did, id); }
+  return id;
+}
+function refreshConnect(){
+  connectBtn.textContent = discovering ? "Ищу телефон…" : (data ? "Подключиться к телефону" : "Найти телефон");
+  connectBtn.disabled = discovering;
+}
+function goPhone(){
+  const base = phoneUrl();
+  if (!base) return;
+  const remember = rememberPhoneEl.checked;
+  location.href = withQuery(base, { did: deviceId(remember), remember: remember ? "1" : "0" });
 }
 
 async function load(){
@@ -133,6 +193,7 @@ async function load(){
       $("#state").style.display = "";
       $("#state").textContent = "Телефон не в сети — можно войти в облако ниже.";
       $("#phone").classList.remove("on");
+      refreshConnect();
       return;
     }
     data = JSON.parse(last.message);
@@ -145,43 +206,78 @@ async function load(){
     if (age > STALE_MS) $("#age").textContent += " — возможно, устарел";
     $("#state").style.display = "none";
     $("#phone").classList.add("on");
-    if (data.pinHash) {
-      $("#form").style.display = "";
-      $("#openPhone").hidden = true;
-      $("#pin").focus();
-    } else {
-      $("#form").style.display = "none";
-      $("#openPhone").hidden = false;
-    }
+    refreshConnect();
   } catch (e) {
     data = null;
     $("#state").style.display = "";
     $("#state").textContent = "Не удалось получить адрес телефона — можно войти в облако ниже.";
     $("#phone").classList.remove("on");
+    refreshConnect();
   }
 }
 
-$("#openPhone").addEventListener("click", () => {
-  const u = phoneUrl();
-  if (u) location.href = u;
+connectBtn.addEventListener("click", async () => {
+  $("#err").textContent = "";
+  if (discovering) return;
+  if (data) { goPhone(); return; }
+  discovering = true;
+  refreshConnect();
+  $("#state").style.display = "";
+  $("#state").textContent = "Ищу телефон…";
+  try { await load(); } catch (e) {}
+  discovering = false;
+  refreshConnect();
+  if (data) goPhone();
 });
 
-$("#form").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  $("#err").textContent = "";
-  if (!data) return;
-  const pin = $("#pin").value.trim();
-  if (!pin) return;
-  const hash = await sha256(pin);
-  if (!hash) {
-    location.href = phoneUrl() + "?pin=" + encodeURIComponent(pin);
-    return;
-  }
-  if (hash !== (data.pinHash || "")) {
-    $("#err").textContent = "Неверный PIN";
-    return;
-  }
-  location.href = phoneUrl() + "?pin=" + encodeURIComponent(pin);
+rememberPhoneEl.checked = lsGet(LS.rememberPhone) !== "0";
+rememberPhoneEl.addEventListener("change", () => {
+  lsSet(LS.rememberPhone, rememberPhoneEl.checked ? "1" : "0");
+});
+
+cloudRememberEl.checked = lsGet(LS.rememberCloud) !== "0";
+cloudRememberEl.addEventListener("change", () => {
+  lsSet(LS.rememberCloud, cloudRememberEl.checked ? "1" : "0");
+  if (!cloudRememberEl.checked) lsDel(LS.cloudSaved);
+});
+
+function readSavedCloud(){
+  const raw = lsGet(LS.cloudSaved);
+  if (!raw) return null;
+  try {
+    const o = JSON.parse(raw);
+    if (o && typeof o.token === "string" && o.token) return { login: o.login || "", token: o.token };
+  } catch (e) {}
+  return null;
+}
+function showCloudSaved(){
+  if (!savedCloud) return false;
+  $("#cloudSavedLogin").textContent = savedCloud.login || "аккаунт";
+  $("#cloudSaved").classList.add("on");
+  cloudFormEl.style.display = "none";
+  return true;
+}
+function hideCloudSaved(){
+  $("#cloudSaved").classList.remove("on");
+  cloudFormEl.style.display = "";
+}
+function cloudAuthUrl(token, remember){
+  return withQuery(CLOUD + "/", { auth: token, remember: remember ? "1" : "0" });
+}
+
+const lastLogin = lsGet(LS.cloudLogin);
+if (lastLogin) cloudLoginEl.value = lastLogin;
+savedCloud = readSavedCloud();
+showCloudSaved();
+
+$("#cloudContinue").addEventListener("click", () => {
+  if (!savedCloud || !savedCloud.token) return;
+  if (savedCloud.login) lsSet(LS.cloudLogin, savedCloud.login);
+  location.href = cloudAuthUrl(savedCloud.token, true);
+});
+$("#cloudOther").addEventListener("click", () => {
+  hideCloudSaved();
+  cloudLoginEl.focus();
 });
 
 $("#cloudForm").addEventListener("submit", async (ev) => {
@@ -210,7 +306,11 @@ $("#cloudForm").addEventListener("submit", async (ev) => {
       $("#cloudErr").textContent = "Облако не выдало сессию";
       return;
     }
-    location.href = CLOUD + "/?auth=" + encodeURIComponent(j.token);
+    const remember = cloudRememberEl.checked;
+    lsSet(LS.cloudLogin, login);
+    if (remember) lsSet(LS.cloudSaved, JSON.stringify({ login, token: j.token }));
+    else lsDel(LS.cloudSaved);
+    location.href = cloudAuthUrl(j.token, remember);
   } catch (e) {
     $("#cloudErr").textContent = "Нет связи с облаком";
   } finally {
@@ -218,6 +318,7 @@ $("#cloudForm").addEventListener("submit", async (ev) => {
   }
 });
 
+refreshConnect();
 load();
 setInterval(() => { if (!data) load(); }, 15000);
 </script>
