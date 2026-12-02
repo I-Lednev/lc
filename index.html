@@ -157,6 +157,16 @@ const phoneNewTabEl = $("#phoneNewTab");
 
 let data = null;
 let discovering = false;
+
+/* общий id устройства для l-chat.ru и chat.l-chat.ru:
+   чтобы телефон не просил подтверждение заново при переходе в облако и обратно */
+function shareDid(id){
+  try {
+    if (!id) return;
+    document.cookie = "lc_did=" + encodeURIComponent(id) +
+      "; Domain=.l-chat.ru; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
+  } catch (e) {}
+}
 let savedCloud = null;
 
 function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -187,6 +197,7 @@ function deviceId(remember){
   if (!remember) return newDid();
   let id = lsGet(LS.did);
   if (!id) { id = newDid(); lsSet(LS.did, id); }
+  shareDid(id);
   return id;
 }
 function refreshConnect(){
@@ -280,6 +291,7 @@ $("#openPhoneIp").addEventListener("click", (e) => {
 });
 
 rememberPhoneEl.checked = lsGet(LS.rememberPhone) !== "0";
+shareDid(lsGet(LS.did));
 rememberPhoneEl.addEventListener("change", () => {
   lsSet(LS.rememberPhone, rememberPhoneEl.checked ? "1" : "0");
 });
