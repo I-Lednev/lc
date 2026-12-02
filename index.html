@@ -395,8 +395,43 @@ $("#cloudForm").addEventListener("submit", async (ev) => {
 });
 
 refreshConnect();
-load();
-setInterval(() => { if (!data) load(); }, 15000);
+let autoRouted = false;
+function autoRouteOnce(){
+  try {
+    if (sessionStorage.getItem("lc.auto.routed") === "1") return false;
+    sessionStorage.setItem("lc.auto.routed", "1");
+    return true;
+  } catch(e) { return true; }
+}
+async function initialRoute(){
+  await load();
+  if (autoRouted) return;
+  // автоматический выбор делаем один раз на вкладку: «назад» вернёт на страницу,
+  // а не будет снова уводить на телефон/в облако
+  if (!autoRouteOnce()) return;
+  const saved = readSavedCloud();
+  const did = lsGet(LS.did);
+  const stale = !data || (Date.now() - (data.ts || 0) > STALE_MS);
+  if (stale) {
+    if (saved && saved.token && cloudStayEl.checked) {
+      autoRouted = true;
+      $("#state").style.display = "";
+      $("#state").textContent = "Телефон не в сети — открываю облако…";
+      setTimeout(() => { location.replace(cloudAuthUrl(saved.token, true, cloudStayEl.checked)); }, 350);
+    }
+    return;
+  }
+  // телефон в сети и это устройство уже подключалось — сразу открываем его,
+  // без экрана «Подключиться» (одобрение хранится на телефоне по deviceId)
+  if (did && rememberPhoneEl.checked) {
+    autoRouted = true;
+    $("#state").style.display = "";
+    $("#state").textContent = "Телефон в сети — открываю…";
+    setTimeout(() => { goPhone(); }, 250);
+  }
+}
+initialRoute();
+setInterval(() => { if (!data && !autoRouted) load(); }, 15000);
 </script>
 </body>
 </html>
