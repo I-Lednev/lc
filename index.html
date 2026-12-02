@@ -167,6 +167,16 @@ function shareDid(id){
       "; Domain=.l-chat.ru; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
   } catch (e) {}
 }
+/* последний адрес телефона — чтобы облако могло перейти на него,
+   даже если публичный поиск адреса временно недоступен */
+function sharePhone(ip, port){
+  try {
+    if (!ip) return;
+    const v = ip + (Number(port) === 80 || !port ? "" : ":" + port);
+    document.cookie = "lc_phone=" + encodeURIComponent(v) +
+      "; Domain=.l-chat.ru; Path=/; Max-Age=86400; SameSite=Lax; Secure";
+  } catch (e) {}
+}
 let savedCloud = null;
 
 function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -244,6 +254,7 @@ async function load(){
     data = JSON.parse(last.message);
     const age = Date.now() - (data.ts || 0);
     const stale = age > STALE_MS;
+    if (!stale) sharePhone(data.ip, data.port);
     const hhmm = new Date(data.ts || Date.now()).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     $("#devName").textContent = data.name || "Телефон";
     $("#devAddr").textContent = "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port);
