@@ -42,6 +42,8 @@
   .hint{margin-top:16px;font-size:12px;color:var(--mute);text-align:center;line-height:1.55}
   .age{font-size:12px;color:var(--mute);text-align:center;margin:-4px 0 8px}
   .small{font-size:12px;color:var(--mute);text-align:center;line-height:1.5;margin:8px 0 6px}
+  .small a{color:var(--accent);text-decoration:none}
+  .small a:hover{text-decoration:underline}
   .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:10px 0 2px;user-select:none}
   .chk input[type=checkbox]{width:16px;height:16px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;accent-color:var(--accent);cursor:pointer}
   .chk:hover{color:var(--txt)}
@@ -83,6 +85,7 @@
           <div class="a" id="devAddr">—</div>
         </div>
       </div>
+      <div class="small" id="ipFallback" hidden>Если localchat.local не открывается — <a href="#" id="openPhoneIp">открыть по IP</a></div>
       <div class="age" id="age"></div>
     </div>
 
@@ -160,9 +163,10 @@ function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return nu
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
 function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
 
-function phoneUrl(){
+function phoneUrl(useIp){
   if (!data) return "";
-  return "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port) + "/";
+  const host = useIp ? data.ip : "localchat.local";
+  return "http://" + host + (data.port == 80 ? "" : ":" + data.port) + "/";
 }
 function withQuery(url, params){
   const q = Object.keys(params)
@@ -190,14 +194,14 @@ function refreshConnect(){
   connectBtn.disabled = discovering;
   phoneNewTabEl.disabled = !data;
 }
-function phoneGoUrl(){
-  const base = phoneUrl();
+function phoneGoUrl(useIp){
+  const base = phoneUrl(useIp);
   if (!base) return "";
   const remember = rememberPhoneEl.checked;
   return withQuery(base, { did: deviceId(remember), remember: remember ? "1" : "0" });
 }
-function goPhone(){
-  const url = phoneGoUrl();
+function goPhone(useIp){
+  const url = phoneGoUrl(useIp);
   if (!url) return;
   location.href = url;
 }
@@ -221,6 +225,7 @@ async function load(){
       $("#state").style.display = "";
       $("#state").textContent = "Телефон не в сети — можно войти в облако ниже.";
       $("#phone").classList.remove("on");
+      $("#ipFallback").hidden = true;
       openCloudFallbackEl.classList.remove("alert");
       refreshConnect();
       return;
@@ -230,7 +235,8 @@ async function load(){
     const stale = age > STALE_MS;
     const hhmm = new Date(data.ts || Date.now()).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     $("#devName").textContent = data.name || "Телефон";
-    $("#devAddr").textContent = "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port);
+    $("#devAddr").textContent = "http://localchat.local" + (data.port == 80 ? "" : ":" + data.port);
+    $("#ipFallback").hidden = false;
     $("#age").textContent = "адрес обновлён в " + hhmm;
     $("#dot").classList.toggle("old", stale);
     openCloudFallbackEl.classList.toggle("alert", stale);
@@ -243,6 +249,7 @@ async function load(){
     $("#state").style.display = "";
     $("#state").textContent = "Не удалось получить адрес телефона — можно войти в облако ниже.";
     $("#phone").classList.remove("on");
+    $("#ipFallback").hidden = true;
     openCloudFallbackEl.classList.remove("alert");
     refreshConnect();
   }
@@ -266,6 +273,10 @@ phoneNewTabEl.addEventListener("click", () => {
   const url = phoneGoUrl();
   if (!url) return;
   window.open(url, "_blank", "noopener");
+});
+$("#openPhoneIp").addEventListener("click", (e) => {
+  e.preventDefault();
+  goPhone(true);
 });
 
 rememberPhoneEl.checked = lsGet(LS.rememberPhone) !== "0";
