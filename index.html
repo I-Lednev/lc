@@ -60,6 +60,11 @@
   .linkbtn:hover{filter:none;text-decoration:underline}
   #cloudPanel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
   #cloudPanel.on{display:block}
+  .fallback{margin-top:10px}
+  .fallback.alert{border:2px solid #9cc8ff;box-shadow:0 0 0 4px rgba(76,154,255,.28);animation:fallbackPulse 1.8s ease-in-out infinite}
+  @keyframes fallbackPulse{0%,100%{box-shadow:0 0 0 4px rgba(76,154,255,.24)}50%{box-shadow:0 0 0 7px rgba(76,154,255,.4)}}
+  .newtab{display:block;margin:8px auto 0;text-align:center;font-size:12.5px}
+  .newtab:disabled{color:var(--mute);text-decoration:none;cursor:default}
 </style>
 </head>
 <body>
@@ -82,6 +87,8 @@
     </div>
 
     <button id="connect" type="button">Найти телефон</button>
+    <button id="phoneNewTab" type="button" class="linkbtn newtab" disabled>Открыть телефон в новой вкладке</button>
+    <button id="openCloudFallback" type="button" class="fallback">Открыть облако</button>
     <div class="opts">
       <label class="chk"><input id="rememberPhone" type="checkbox" checked> Запомнить это устройство</label>
       <button id="cloudToggle" type="button" class="linkbtn" aria-expanded="false" aria-controls="cloudPanel">Войти только в облако</button>
@@ -121,7 +128,7 @@
 "use strict";
 const NTFY = "https://ntfy.sh";
 const TOPIC = "lc-9f4b7c1e6a2d8f3b5c0e";
-const STALE_MS = 20 * 60 * 1000;
+const STALE_MS = 3 * 60 * 1000;
 const CLOUD = "https://chat.l-chat.ru";
 
 const LS = {
@@ -142,6 +149,8 @@ const cloudFormEl = $("#cloudForm");
 const cloudLoginEl = $("#cloudLogin");
 const cloudPanelEl = $("#cloudPanel");
 const cloudToggleEl = $("#cloudToggle");
+const openCloudFallbackEl = $("#openCloudFallback");
+const phoneNewTabEl = $("#phoneNewTab");
 
 let data = null;
 let discovering = false;
@@ -179,12 +188,18 @@ function deviceId(remember){
 function refreshConnect(){
   connectBtn.textContent = discovering ? "Ищу телефон…" : (data ? "Подключиться к телефону" : "Найти телефон");
   connectBtn.disabled = discovering;
+  phoneNewTabEl.disabled = !data;
+}
+function phoneGoUrl(){
+  const base = phoneUrl();
+  if (!base) return "";
+  const remember = rememberPhoneEl.checked;
+  return withQuery(base, { did: deviceId(remember), remember: remember ? "1" : "0" });
 }
 function goPhone(){
-  const base = phoneUrl();
-  if (!base) return;
-  const remember = rememberPhoneEl.checked;
-  location.href = withQuery(base, { did: deviceId(remember), remember: remember ? "1" : "0" });
+  const url = phoneGoUrl();
+  if (!url) return;
+  location.href = url;
 }
 
 async function load(){
@@ -206,17 +221,20 @@ async function load(){
       $("#state").style.display = "";
       $("#state").textContent = "Телефон не в сети — можно войти в облако ниже.";
       $("#phone").classList.remove("on");
+      openCloudFallbackEl.classList.remove("alert");
       refreshConnect();
       return;
     }
     data = JSON.parse(last.message);
     const age = Date.now() - (data.ts || 0);
+    const stale = age > STALE_MS;
     const hhmm = new Date(data.ts || Date.now()).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     $("#devName").textContent = data.name || "Телефон";
     $("#devAddr").textContent = "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port);
     $("#age").textContent = "адрес обновлён в " + hhmm;
-    $("#dot").classList.toggle("old", age > STALE_MS);
-    if (age > STALE_MS) $("#age").textContent += " — возможно, устарел";
+    $("#dot").classList.toggle("old", stale);
+    openCloudFallbackEl.classList.toggle("alert", stale);
+    if (stale) $("#age").textContent = "телефон давно не выходил на связь — откройте облако (адрес от " + hhmm + ")";
     $("#state").style.display = "none";
     $("#phone").classList.add("on");
     refreshConnect();
@@ -225,6 +243,7 @@ async function load(){
     $("#state").style.display = "";
     $("#state").textContent = "Не удалось получить адрес телефона — можно войти в облако ниже.";
     $("#phone").classList.remove("on");
+    openCloudFallbackEl.classList.remove("alert");
     refreshConnect();
   }
 }
@@ -241,6 +260,12 @@ connectBtn.addEventListener("click", async () => {
   discovering = false;
   refreshConnect();
   if (data) goPhone();
+});
+
+phoneNewTabEl.addEventListener("click", () => {
+  const url = phoneGoUrl();
+  if (!url) return;
+  window.open(url, "_blank", "noopener");
 });
 
 rememberPhoneEl.checked = lsGet(LS.rememberPhone) !== "0";
@@ -283,6 +308,21 @@ function setCloudPanel(open){
 }
 cloudToggleEl.addEventListener("click", () => {
   setCloudPanel(!cloudPanelEl.classList.contains("on"));
+});
+
+openCloudFallbackEl.addEventListener("click", () => {
+  const saved = readSavedCloud();
+  if (saved && saved.token) {
+    if (saved.login) lsSet(LS.cloudLogin, saved.login);
+    location.href = cloudAuthUrl(saved.token, true, cloudStayEl.checked);
+    return;
+  }
+  if (cloudPanelEl.classList.contains("on")) {
+    location.href = CLOUD + "/";
+    return;
+  }
+  setCloudPanel(true);
+  cloudLoginEl.focus();
 });
 
 cloudStayEl.checked = lsGet(LS.cloudStay) !== "0";
