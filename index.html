@@ -12,61 +12,61 @@
   html,body{height:100%}
   body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#14202e 0%,var(--bg) 60%);color:var(--txt);
        font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:grid;place-items:center;padding:22px}
-  .card{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  .card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:22px;
         padding:26px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-  .logo{width:52px;height:52px;margin:0 auto 12px;display:block}
-  h1{margin:0 0 4px;font-size:21px;text-align:center;font-weight:650}
-  .sub{margin:0 0 18px;text-align:center;color:var(--mute);font-size:13px}
-  .state{font-size:13.5px;color:var(--mute);text-align:center;padding:8px 0 12px}
-  .phone{display:none}
-  .phone.on{display:block}
-  .dev{display:flex;align-items:center;gap:10px;background:#0e151e;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+  .logo{width:58px;height:58px;margin:0 auto 12px;display:block}
+  h1{margin:0 0 4px;font-size:23px;text-align:center;font-weight:650}
+  .sub{margin:0 0 20px;text-align:center;color:var(--mute);font-size:13px}
+
+  .primary{width:100%;background:linear-gradient(180deg,var(--accent),#2f7cf6);color:#fff;border:0;
+           border-radius:14px;padding:14px;font:inherit;font-size:15.5px;font-weight:650;cursor:pointer}
+  .primary:hover{filter:brightness(1.06)}
+  .primary:disabled{opacity:.55;cursor:default}
+
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:12px 0 4px;user-select:none}
+  .chk input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .chk:hover{color:var(--txt)}
+
+  .textlink{display:inline-block;margin:16px 0 0;padding:0;background:none;border:0;color:var(--accent);
+            font:inherit;font-size:13.5px;font-weight:550;cursor:pointer;text-align:left}
+  .textlink:hover{text-decoration:underline}
+
+  .devices{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .devtitle{font-size:12px;color:var(--mute);letter-spacing:.2px;margin-bottom:8px}
+  .devlist{display:flex;flex-direction:column;gap:8px}
+  .devempty{font-size:13px;color:var(--mute);line-height:1.45}
+  .devrow{display:flex;align-items:center;gap:10px;background:#0e151e;border:1px solid var(--line);
+          border-radius:12px;padding:10px 12px}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(61,220,132,.15);flex:0 0 auto}
   .dot.old{background:#e0a33a;box-shadow:0 0 0 3px rgba(224,163,58,.15)}
-  .dev .t{min-width:0}
-  .dev .n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dev .a{font-size:12px;color:var(--mute);font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .devrow .t{min-width:0}
+  .devrow .n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .devrow .a{font-size:12px;color:var(--mute);font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  #cloudPanel{max-height:0;overflow:hidden;opacity:0;visibility:hidden;
+              transition:max-height .3s ease,opacity .22s ease,visibility 0s linear .3s}
+  #cloudPanel.open{max-height:520px;opacity:1;visibility:visible;
+                   transition:max-height .3s ease,opacity .22s ease,visibility 0s linear 0s}
+  .cloudinner{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .cloudtitle{font-weight:650;font-size:14.5px;margin-bottom:2px}
+  .cloudsub{color:var(--mute);font-size:12px;margin-bottom:10px}
   label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 6px}
   input{width:100%;background:#0e151e;border:1px solid #24303f;color:var(--txt);border-radius:12px;
         padding:12px 14px;font:inherit;font-size:16px;outline:none}
   input:focus{border-color:#35506d}
-  button{width:100%;margin-top:10px;background:linear-gradient(180deg,var(--accent),#2f7cf6);color:#fff;border:0;
-         border-radius:12px;padding:13px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-  button:hover{filter:brightness(1.06)}
-  button:disabled{opacity:.55;cursor:default}
-  .err{margin-top:8px;font-size:13px;color:var(--err);min-height:16px;text-align:center}
-  .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px;margin:16px 0 10px}
-  .or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
-  .cloudtitle{font-weight:650;font-size:14.5px;margin-bottom:2px}
-  .cloudsub{color:var(--mute);font-size:12px;margin-bottom:6px}
-  .hint{margin-top:16px;font-size:12px;color:var(--mute);text-align:center;line-height:1.55}
-  .age{font-size:12px;color:var(--mute);text-align:center;margin:-4px 0 8px}
-  .small{font-size:12px;color:var(--mute);text-align:center;line-height:1.5;margin:8px 0 6px}
-  .small a{color:var(--accent);text-decoration:none}
-  .small a:hover{text-decoration:underline}
-  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:10px 0 2px;user-select:none}
-  .chk input[type=checkbox]{width:16px;height:16px;flex:0 0 auto;margin:0;padding:0;border-radius:4px;accent-color:var(--accent);cursor:pointer}
-  .chk:hover{color:var(--txt)}
+  .cloudgo{width:100%;margin-top:14px;background:linear-gradient(180deg,var(--accent),#2f7cf6);color:#fff;border:0;
+           border-radius:12px;padding:13px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .cloudgo:disabled{opacity:.55;cursor:default}
   .saved{display:none;background:#0e151e;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
   .saved.on{display:block}
   .saved .who{font-size:13.5px;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .saved .who b{font-weight:600;color:var(--txt)}
   .saved .row{display:flex;gap:8px}
-  .saved .row button{flex:1;margin-top:0;padding:10px}
+  .saved .row button{flex:1;margin-top:0;padding:10px;border:0;border-radius:10px;font:inherit;font-size:13.5px;
+                      font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
   .saved .row .ghost{background:#16202c;border:1px solid var(--line);color:var(--mute)}
-  .saved .row .ghost:hover{color:var(--txt);filter:none}
-  .opts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:12px 0 2px}
-  .opts .chk{margin:0}
-  .linkbtn{width:auto;margin:0;padding:0;background:none;border:0;border-radius:0;
-           color:var(--accent);font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-align:left}
-  .linkbtn:hover{filter:none;text-decoration:underline}
-  #cloudPanel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-  #cloudPanel.on{display:block}
-  .fallback{margin-top:10px}
-  .fallback.alert{border:2px solid #9cc8ff;box-shadow:0 0 0 4px rgba(76,154,255,.28);animation:fallbackPulse 1.8s ease-in-out infinite}
-  @keyframes fallbackPulse{0%,100%{box-shadow:0 0 0 4px rgba(76,154,255,.24)}50%{box-shadow:0 0 0 7px rgba(76,154,255,.4)}}
-  .newtab{display:block;margin:8px auto 0;text-align:center;font-size:12.5px}
-  .newtab:disabled{color:var(--mute);text-decoration:none;cursor:default}
+  .saved .row .ghost:hover{color:var(--txt)}
+  .err{margin-top:8px;font-size:13px;color:var(--err);min-height:0;text-align:center}
 </style>
 </head>
 <body>
@@ -75,56 +75,41 @@
     <h1>CleanLink</h1>
     <p class="sub">Телефон в этой сети или облако</p>
 
-    <div class="state" id="state">Ищу телефон…</div>
+    <button id="connect" class="primary" type="button">Подключиться к телефону</button>
+    <label class="chk"><input id="rememberPhone" type="checkbox" checked> Запомнить это устройство</label>
 
-    <div class="phone" id="phone">
-      <div class="dev">
-        <span class="dot" id="dot"></span>
-        <div class="t">
-          <div class="n" id="devName">Телефон</div>
-          <div class="a" id="devAddr">—</div>
-        </div>
+    <button id="cloudToggle" class="textlink" type="button" aria-expanded="false" aria-controls="cloudPanel">Войти в облако</button>
+
+    <div class="devices">
+      <div class="devtitle">Устройства в сети</div>
+      <div class="devlist" id="deviceList">
+        <div class="devempty" id="devEmpty">Ищу телефон…</div>
       </div>
-      <div class="small" id="ipFallback" hidden>Если хотите по имени — <a href="#" id="openPhoneIp">открыть через localchat.local</a></div>
-      <div class="age" id="age"></div>
     </div>
 
-    <button id="connect" type="button">Найти телефон</button>
-    <button id="phoneNewTab" type="button" class="linkbtn newtab" disabled>Открыть телефон в новой вкладке</button>
-    <button id="openCloudFallback" type="button" class="fallback">Открыть облако</button>
-    <div class="opts">
-      <label class="chk"><input id="rememberPhone" type="checkbox" checked> Запомнить это устройство</label>
-      <button id="cloudToggle" type="button" class="linkbtn" aria-expanded="false" aria-controls="cloudPanel">Войти только в облако</button>
-    </div>
-    <div class="small">На телефоне откройте CleanLink и подтвердите подключение.</div>
-    <div class="err" id="err"></div>
-
-    <section class="cloud" id="cloudPanel">
-      <div class="cloudtitle">Облачный чат</div>
-      <div class="cloudsub">Работает без телефона и компьютера</div>
-      <div class="saved" id="cloudSaved">
-        <div class="who">Вы входили как <b id="cloudSavedLogin">—</b></div>
-        <div class="row">
-          <button id="cloudContinue" type="button">Продолжить</button>
-          <button id="cloudOther" type="button" class="ghost">Другой аккаунт</button>
+    <section id="cloudPanel">
+      <div class="cloudinner">
+        <div class="cloudtitle">Облачный чат</div>
+        <div class="cloudsub">Работает без телефона и компьютера</div>
+        <div class="saved" id="cloudSaved">
+          <div class="who">Вы входили как <b id="cloudSavedLogin">—</b></div>
+          <div class="row">
+            <button id="cloudContinue" type="button">Продолжить</button>
+            <button id="cloudOther" type="button" class="ghost">Другой аккаунт</button>
+          </div>
         </div>
+        <form id="cloudForm" autocomplete="on">
+          <label for="cloudLogin">Логин</label>
+          <input id="cloudLogin" type="text" placeholder="Логин" autocomplete="username" autocapitalize="off" spellcheck="false">
+          <label for="cloudPass">Пароль</label>
+          <input id="cloudPass" type="password" placeholder="••••••••" autocomplete="current-password">
+          <label class="chk"><input id="cloudRemember" type="checkbox" checked> Запомнить меня</label>
+          <label class="chk"><input id="cloudStay" type="checkbox" checked> Оставаться в облаке без телефона</label>
+          <button id="cloudGo" class="cloudgo" type="submit">Войти</button>
+        </form>
+        <div class="err" id="cloudErr"></div>
       </div>
-      <form id="cloudForm" autocomplete="on">
-        <label for="cloudLogin">Логин</label>
-        <input id="cloudLogin" type="text" placeholder="Логин" autocomplete="username" autocapitalize="off" spellcheck="false">
-        <label for="cloudPass">Пароль</label>
-        <input id="cloudPass" type="password" placeholder="••••••••" autocomplete="current-password">
-        <label class="chk"><input id="cloudRemember" type="checkbox" checked> Запомнить меня</label>
-        <label class="chk"><input id="cloudStay" type="checkbox" checked> Оставаться в облаке без телефона</label>
-        <button id="cloudGo" type="submit">Войти в чат</button>
-      </form>
-      <div class="err" id="cloudErr"></div>
     </section>
-
-    <div class="hint">
-      Если телефон не в сети — войдите в облако по логину и паролю.<br>
-      Для локального чата телефон и компьютер должны быть в одной Wi-Fi сети.
-    </div>
   </main>
 
 <script>
@@ -152,14 +137,12 @@ const cloudFormEl = $("#cloudForm");
 const cloudLoginEl = $("#cloudLogin");
 const cloudPanelEl = $("#cloudPanel");
 const cloudToggleEl = $("#cloudToggle");
-const openCloudFallbackEl = $("#openCloudFallback");
-const phoneNewTabEl = $("#phoneNewTab");
+const deviceListEl = $("#deviceList");
+const devEmptyEl = $("#devEmpty");
 
 let data = null;
 let discovering = false;
 
-/* общий id устройства для l-chat.ru и chat.l-chat.ru:
-   чтобы телефон не просил подтверждение заново при переходе в облако и обратно */
 function shareDid(id){
   try {
     if (!id) return;
@@ -167,8 +150,6 @@ function shareDid(id){
       "; Domain=.l-chat.ru; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
   } catch (e) {}
 }
-/* последний адрес телефона — чтобы облако могло перейти на него,
-   даже если публичный поиск адреса временно недоступен */
 function sharePhone(ip, port){
   try {
     if (!ip) return;
@@ -183,7 +164,6 @@ function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return nu
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
 function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
 
-/* общие cookie .l-chat.ru: id устройства и маркеры входа из приложения */
 function cookieGet(name){
   try {
     const m = String(document.cookie || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
@@ -232,9 +212,8 @@ function deviceId(remember){
   return id;
 }
 function refreshConnect(){
-  connectBtn.textContent = discovering ? "Ищу телефон…" : (data ? "Подключиться к телефону" : "Найти телефон");
+  connectBtn.textContent = discovering ? "Ищу телефон…" : "Подключиться к телефону";
   connectBtn.disabled = discovering;
-  phoneNewTabEl.disabled = !data;
 }
 function phoneGoUrl(useLocal){
   const base = phoneUrl(useLocal);
@@ -246,6 +225,39 @@ function goPhone(useLocal){
   const url = phoneGoUrl(useLocal);
   if (!url) return;
   location.href = url;
+}
+
+function renderDeviceRow(){
+  if (!deviceListEl) return;
+  if (!data) {
+    deviceListEl.innerHTML = "";
+    const e = document.createElement("div");
+    e.className = "devempty";
+    e.id = "devEmpty";
+    e.textContent = "Телефон не найден. Включите CleanLink на телефоне в этой же Wi-Fi.";
+    deviceListEl.appendChild(e);
+    return;
+  }
+  const age = Date.now() - (data.ts || 0);
+  const stale = age > STALE_MS;
+  const hhmm = new Date(data.ts || Date.now()).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  deviceListEl.innerHTML = "";
+  const row = document.createElement("div");
+  row.className = "devrow";
+  const dot = document.createElement("span");
+  dot.className = "dot" + (stale ? " old" : "");
+  const t = document.createElement("div");
+  t.className = "t";
+  const n = document.createElement("div");
+  n.className = "n";
+  n.textContent = data.name || "Телефон";
+  const a = document.createElement("div");
+  a.className = "a";
+  a.textContent = "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port) +
+    (stale ? " · давно не в сети" : " · обновлён в " + hhmm);
+  t.appendChild(n); t.appendChild(a);
+  row.appendChild(dot); row.appendChild(t);
+  deviceListEl.appendChild(row);
 }
 
 async function load(){
@@ -262,38 +274,14 @@ async function load(){
         if (o.event === "message" && o.message) last = o;
       } catch (e) {}
     });
-    if (!last) {
-      data = null;
-      $("#state").style.display = "";
-      $("#state").textContent = "Телефон не в сети — можно войти в облако ниже.";
-      $("#phone").classList.remove("on");
-      $("#ipFallback").hidden = true;
-      openCloudFallbackEl.classList.remove("alert");
-      refreshConnect();
-      return;
-    }
+    if (!last) { data = null; renderDeviceRow(); refreshConnect(); return; }
     data = JSON.parse(last.message);
-    const age = Date.now() - (data.ts || 0);
-    const stale = age > STALE_MS;
-    if (!stale) sharePhone(data.ip, data.port);
-    const hhmm = new Date(data.ts || Date.now()).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-    $("#devName").textContent = data.name || "Телефон";
-    $("#devAddr").textContent = "http://" + data.ip + (data.port == 80 ? "" : ":" + data.port);
-    $("#ipFallback").hidden = false;
-    $("#age").textContent = "адрес обновлён в " + hhmm;
-    $("#dot").classList.toggle("old", stale);
-    openCloudFallbackEl.classList.toggle("alert", stale);
-    if (stale) $("#age").textContent = "телефон давно не выходил на связь — откройте облако (адрес от " + hhmm + ")";
-    $("#state").style.display = "none";
-    $("#phone").classList.add("on");
+    if (!(Date.now() - (data.ts || 0) > STALE_MS)) sharePhone(data.ip, data.port);
+    renderDeviceRow();
     refreshConnect();
   } catch (e) {
     data = null;
-    $("#state").style.display = "";
-    $("#state").textContent = "Не удалось получить адрес телефона — можно войти в облако ниже.";
-    $("#phone").classList.remove("on");
-    $("#ipFallback").hidden = true;
-    openCloudFallbackEl.classList.remove("alert");
+    renderDeviceRow();
     refreshConnect();
   }
 }
@@ -312,16 +300,13 @@ function openCloudNow(){
   location.replace(CLOUD + "/");
 }
 connectBtn.addEventListener("click", async () => {
-  $("#err").textContent = "";
+  $("#cloudErr").textContent = "";
   if (discovering) return;
   if (data) { goPhone(); return; }
   discovering = true;
   refreshConnect();
-  $("#state").style.display = "";
-  // несколько попыток: адрес телефона может ещё не успеть подгрузиться
   try {
     for (let i = 0; i < 3; i++) {
-      $("#state").textContent = i ? ("Ищу телефон… попытка " + (i + 1)) : "Ищу телефон…";
       await load();
       if (data) break;
       await new Promise((r) => setTimeout(r, 1200));
@@ -329,27 +314,10 @@ connectBtn.addEventListener("click", async () => {
   } catch (e) {}
   discovering = false;
   refreshConnect();
-  if (data) { goPhone(); return; }
-  if (isCloudKnown()) {
-    $("#state").textContent = "Телефон не найден — открываю облако…";
-    setTimeout(openCloudNow, 500);
-    return;
-  }
-  $("#err").textContent = "Телефон не найден в сети.";
-});
-
-phoneNewTabEl.addEventListener("click", () => {
-  const url = phoneGoUrl();
-  if (!url) return;
-  window.open(url, "_blank", "noopener");
-});
-$("#openPhoneIp").addEventListener("click", (e) => {
-  e.preventDefault();
-  goPhone(true);
+  if (data) goPhone();
 });
 
 rememberPhoneEl.checked = lsGet(LS.rememberPhone) !== "0";
-/* перенимаем id, которым уже пользуется приложение на этом ПК */
 (function initDid(){
   const id = lsGet(LS.did) || sharedDidFromCookie();
   if (id) { lsSet(LS.did, id); shareDid(id); }
@@ -388,30 +356,12 @@ function cloudAuthUrl(token, remember, stay){
 }
 
 function setCloudPanel(open){
-  cloudPanelEl.classList.toggle("on", !!open);
+  cloudPanelEl.classList.toggle("open", !!open);
   cloudToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+  cloudToggleEl.textContent = open ? "Скрыть вход в облако" : "Войти в облако";
 }
 cloudToggleEl.addEventListener("click", () => {
-  setCloudPanel(!cloudPanelEl.classList.contains("on"));
-});
-
-openCloudFallbackEl.addEventListener("click", () => {
-  const saved = readSavedCloud();
-  if (saved && saved.token) {
-    if (saved.login) lsSet(LS.cloudLogin, saved.login);
-    location.href = cloudAuthUrl(saved.token, true, cloudStayEl.checked);
-    return;
-  }
-  if (sharedCloud()) {
-    location.href = CLOUD + "/";
-    return;
-  }
-  if (cloudPanelEl.classList.contains("on")) {
-    location.href = CLOUD + "/";
-    return;
-  }
-  setCloudPanel(true);
-  cloudLoginEl.focus();
+  setCloudPanel(!cloudPanelEl.classList.contains("open"));
 });
 
 const sharedStayVal = sharedStay();
@@ -476,35 +426,27 @@ $("#cloudForm").addEventListener("submit", async (ev) => {
 
 refreshConnect();
 let autoRouted = false;
-/* вернулись «назад» с телефона — не уводим туда снова */
 function cameBackFromPhone(){
   try {
     const ref = document.referrer || "";
     return /^http:\/\/\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\//.test(ref);
-  } catch(e) { return false; }
+  } catch (e) { return false; }
 }
 async function initialRoute(){
   await load();
   if (autoRouted || cameBackFromPhone()) return;
   const did = lsGet(LS.did) || sharedDidFromCookie();
   const stale = !data || (Date.now() - (data.ts || 0) > STALE_MS);
-  // 1) телефон в сети и это устройство уже известно — сразу открываем телефон
   if (!stale && did && rememberPhoneEl.checked) {
     autoRouted = true;
-    $("#state").style.display = "";
-    $("#state").textContent = "Телефон в сети — открываю…";
     setTimeout(() => { goPhone(); }, 250);
     return;
   }
-  // 2) телефона нет, но облако уже авторизовано на этом ПК — сразу облако
   if (stale && isCloudKnown() && cloudStayEl.checked) {
     autoRouted = true;
-    $("#state").style.display = "";
-    $("#state").textContent = "Телефон не в сети — открываю облако…";
     setTimeout(openCloudNow, 350);
     return;
   }
-  // 3) иначе остаёмся на экране входа: первый заход или устройство не доверено
 }
 initialRoute();
 setInterval(() => { if (!data && !autoRouted) load(); }, 15000);
