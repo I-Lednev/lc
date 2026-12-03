@@ -183,6 +183,26 @@ function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return nu
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
 function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
 
+/* общие cookie .l-chat.ru: id устройства и маркеры входа из приложения */
+function cookieGet(name){
+  try {
+    const m = String(document.cookie || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
+    return m ? decodeURIComponent(m[1] || "") : "";
+  } catch (e) { return ""; }
+}
+function sharedDidFromCookie(){
+  const v = cookieGet("lc_did");
+  return /^[A-Za-z0-9_-]{4,64}$/.test(v) ? v : "";
+}
+function sharedCloud(){ return cookieGet("lc_cloud") === "1"; }
+function sharedStay(){ const v = cookieGet("lc_stay"); return v === "" ? null : v !== "0"; }
+function shareStay(on){
+  try {
+    document.cookie = "lc_stay=" + (on ? "1" : "0") +
+      "; Domain=.l-chat.ru; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
+  } catch (e) {}
+}
+
 function phoneUrl(useLocal){
   if (!data) return "";
   const host = useLocal ? "localchat.local" : data.ip;
@@ -205,8 +225,9 @@ function newDid(){
 }
 function deviceId(remember){
   if (!remember) return newDid();
-  let id = lsGet(LS.did);
-  if (!id) { id = newDid(); lsSet(LS.did, id); }
+  let id = lsGet(LS.did) || sharedDidFromCookie();
+  if (!id) id = newDid();
+  lsSet(LS.did, id);
   shareDid(id);
   return id;
 }
@@ -277,6 +298,19 @@ async function load(){
   }
 }
 
+function isCloudKnown(){
+  const saved = readSavedCloud();
+  return !!((saved && saved.token) || sharedCloud());
+}
+function openCloudNow(){
+  const saved = readSavedCloud();
+  if (saved && saved.token) {
+    if (saved.login) lsSet(LS.cloudLogin, saved.login);
+    location.replace(cloudAuthUrl(saved.token, true, cloudStayEl.checked));
+    return;
+  }
+  location.replace(CLOUD + "/");
+}
 connectBtn.addEventListener("click", async () => {
   $("#err").textContent = "";
   if (discovering) return;
@@ -284,11 +318,24 @@ connectBtn.addEventListener("click", async () => {
   discovering = true;
   refreshConnect();
   $("#state").style.display = "";
-  $("#state").textContent = "Ищу телефон…";
-  try { await load(); } catch (e) {}
+  // несколько попыток: адрес телефона может ещё не успеть подгрузиться
+  try {
+    for (let i = 0; i < 3; i++) {
+      $("#state").textContent = i ? ("Ищу телефон… попытка " + (i + 1)) : "Ищу телефон…";
+      await load();
+      if (data) break;
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+  } catch (e) {}
   discovering = false;
   refreshConnect();
-  if (data) goPhone();
+  if (data) { goPhone(); return; }
+  if (isCloudKnown()) {
+    $("#state").textContent = "Телефон не найден — открываю облако…";
+    setTimeout(openCloudNow, 500);
+    return;
+  }
+  $("#err").textContent = "Телефон не найден в сети.";
 });
 
 phoneNewTabEl.addEventListener("click", () => {
@@ -302,7 +349,11 @@ $("#openPhoneIp").addEventListener("click", (e) => {
 });
 
 rememberPhoneEl.checked = lsGet(LS.rememberPhone) !== "0";
-shareDid(lsGet(LS.did));
+/* перенимаем id, которым уже пользуется приложение на этом ПК */
+(function initDid(){
+  const id = lsGet(LS.did) || sharedDidFromCookie();
+  if (id) { lsSet(LS.did, id); shareDid(id); }
+})();
 rememberPhoneEl.addEventListener("change", () => {
   lsSet(LS.rememberPhone, rememberPhoneEl.checked ? "1" : "0");
 });
@@ -351,6 +402,10 @@ openCloudFallbackEl.addEventListener("click", () => {
     location.href = cloudAuthUrl(saved.token, true, cloudStayEl.checked);
     return;
   }
+  if (sharedCloud()) {
+    location.href = CLOUD + "/";
+    return;
+  }
   if (cloudPanelEl.classList.contains("on")) {
     location.href = CLOUD + "/";
     return;
@@ -359,9 +414,11 @@ openCloudFallbackEl.addEventListener("click", () => {
   cloudLoginEl.focus();
 });
 
-cloudStayEl.checked = lsGet(LS.cloudStay) !== "0";
+const sharedStayVal = sharedStay();
+cloudStayEl.checked = sharedStayVal === null ? (lsGet(LS.cloudStay) !== "0") : sharedStayVal;
 cloudStayEl.addEventListener("change", () => {
   lsSet(LS.cloudStay, cloudStayEl.checked ? "1" : "0");
+  shareStay(cloudStayEl.checked);
 });
 
 const lastLogin = lsGet(LS.cloudLogin);
@@ -419,39 +476,35 @@ $("#cloudForm").addEventListener("submit", async (ev) => {
 
 refreshConnect();
 let autoRouted = false;
-function autoRouteOnce(){
+/* вернулись «назад» с телефона — не уводим туда снова */
+function cameBackFromPhone(){
   try {
-    if (sessionStorage.getItem("lc.auto.routed") === "1") return false;
-    sessionStorage.setItem("lc.auto.routed", "1");
-    return true;
-  } catch(e) { return true; }
+    const ref = document.referrer || "";
+    return /^http:\/\/\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\//.test(ref);
+  } catch(e) { return false; }
 }
 async function initialRoute(){
   await load();
-  if (autoRouted) return;
-  // автоматический выбор делаем один раз на вкладку: «назад» вернёт на страницу,
-  // а не будет снова уводить на телефон/в облако
-  if (!autoRouteOnce()) return;
-  const saved = readSavedCloud();
-  const did = lsGet(LS.did);
+  if (autoRouted || cameBackFromPhone()) return;
+  const did = lsGet(LS.did) || sharedDidFromCookie();
   const stale = !data || (Date.now() - (data.ts || 0) > STALE_MS);
-  if (stale) {
-    if (saved && saved.token && cloudStayEl.checked) {
-      autoRouted = true;
-      $("#state").style.display = "";
-      $("#state").textContent = "Телефон не в сети — открываю облако…";
-      setTimeout(() => { location.replace(cloudAuthUrl(saved.token, true, cloudStayEl.checked)); }, 350);
-    }
-    return;
-  }
-  // телефон в сети и это устройство уже подключалось — сразу открываем его,
-  // без экрана «Подключиться» (одобрение хранится на телефоне по deviceId)
-  if (did && rememberPhoneEl.checked) {
+  // 1) телефон в сети и это устройство уже известно — сразу открываем телефон
+  if (!stale && did && rememberPhoneEl.checked) {
     autoRouted = true;
     $("#state").style.display = "";
     $("#state").textContent = "Телефон в сети — открываю…";
     setTimeout(() => { goPhone(); }, 250);
+    return;
   }
+  // 2) телефона нет, но облако уже авторизовано на этом ПК — сразу облако
+  if (stale && isCloudKnown() && cloudStayEl.checked) {
+    autoRouted = true;
+    $("#state").style.display = "";
+    $("#state").textContent = "Телефон не в сети — открываю облако…";
+    setTimeout(openCloudNow, 350);
+    return;
+  }
+  // 3) иначе остаёмся на экране входа: первый заход или устройство не доверено
 }
 initialRoute();
 setInterval(() => { if (!data && !autoRouted) load(); }, 15000);
