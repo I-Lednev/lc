@@ -32,13 +32,21 @@
   .textlink:hover{text-decoration:underline}
 
   .devices{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
-  .devtitle{font-size:12px;color:var(--mute);letter-spacing:.2px;margin-bottom:8px}
-  .devlist{display:flex;flex-direction:column;gap:8px}
+  .devtoggle{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--txt);
+             font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:6px 0;text-align:left}
+  .devtoggle:hover .devlabel{color:var(--txt)}
+  .devlabel{flex:1;min-width:0;color:var(--mute);transition:color .14s}
+  .devtoggle .chev{width:18px;height:18px;flex:0 0 auto;stroke:var(--mute);fill:none;stroke-width:2;
+                   stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .devtoggle.open .chev{transform:rotate(180deg)}
+  .devlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .devlist[hidden]{display:none}
   .devempty{font-size:13px;color:var(--mute);line-height:1.45}
   .devrow{display:flex;align-items:center;gap:10px;background:#0e151e;border:1px solid var(--line);
           border-radius:12px;padding:10px 12px}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(61,220,132,.15);flex:0 0 auto}
   .dot.old{background:#e0a33a;box-shadow:0 0 0 3px rgba(224,163,58,.15)}
+  .dot.off{background:#4a5561;box-shadow:0 0 0 3px rgba(120,135,150,.12)}
   .devrow .t{min-width:0}
   .devrow .n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .devrow .a{font-size:12px;color:var(--mute);font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -81,8 +89,12 @@
     <button id="cloudToggle" class="textlink" type="button" aria-expanded="false" aria-controls="cloudPanel">Войти в облако</button>
 
     <div class="devices">
-      <div class="devtitle">Устройства в сети</div>
-      <div class="devlist" id="deviceList">
+      <button id="devicesToggle" class="devtoggle" type="button" aria-expanded="false" aria-controls="deviceList">
+        <span class="dot off" id="devLamp"></span>
+        <span class="devlabel">Устройства в сети</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="devlist" id="deviceList" hidden>
         <div class="devempty" id="devEmpty">Ищу телефон…</div>
       </div>
     </div>
@@ -138,7 +150,20 @@ const cloudLoginEl = $("#cloudLogin");
 const cloudPanelEl = $("#cloudPanel");
 const cloudToggleEl = $("#cloudToggle");
 const deviceListEl = $("#deviceList");
+const devicesToggleEl = $("#devicesToggle");
+const devLampEl = $("#devLamp");
 const devEmptyEl = $("#devEmpty");
+
+function setDevicesOpen(open){
+  if (deviceListEl) deviceListEl.hidden = !open;
+  if (devicesToggleEl) {
+    devicesToggleEl.classList.toggle("open", !!open);
+    devicesToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+}
+if (devicesToggleEl) {
+  devicesToggleEl.addEventListener("click", function(){ setDevicesOpen(deviceListEl.hidden); });
+}
 
 let data = null;
 let discovering = false;
@@ -229,6 +254,8 @@ function goPhone(useLocal){
 
 function renderDeviceRow(){
   if (!deviceListEl) return;
+  const staleNow = !data || (Date.now() - ((data && data.ts) || 0) > STALE_MS);
+  if (devLampEl) devLampEl.classList.toggle("off", staleNow);
   if (!data) {
     deviceListEl.innerHTML = "";
     const e = document.createElement("div");
